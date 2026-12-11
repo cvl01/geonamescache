@@ -229,6 +229,16 @@ class City(TypedDict):
     timezone: str
 
 
+class WaterBody(TypedDict):
+    alternatenames: dict[str, list[str]]
+    countrycode: str
+    featurecode: str
+    geonameid: int
+    latitude: float
+    longitude: float
+    name: str
+
+
 CountryNumericFields = Literal["areakm2", "isonumeric", "geonameid", "population"]
 CountryStringFields = Literal[
     "capital",

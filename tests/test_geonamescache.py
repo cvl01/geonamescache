@@ -511,3 +511,36 @@ def test_admin_records_carry_coordinates():
     assert all(isinstance(d['latitude'], float) for d in gc.get_admin1_codes().values())
     placed = sum(1 for d in gc.get_admin2_codes().values() if isinstance(d['latitude'], float))
     assert placed == len(gc.get_admin2_codes())
+
+
+def test_water_bodies_hold_the_seas_and_straits_prose_names():
+    water = gc.get_water_bodies()
+    for geonameid, name, featurecode in (
+        ('287878', 'Strait of Hormuz', 'STRT'),
+        ('4563233', 'Caribbean Sea', 'SEA'),
+        ('3630695', 'Gulf of Paria', 'GULF'),
+        ('2363254', 'Pacific Ocean', 'OCN'),
+        ('327932', 'Lake Tana', 'LK'),
+    ):
+        assert water[geonameid]['name'] == name
+        assert water[geonameid]['featurecode'] == featurecode
+
+
+def test_water_bodies_leave_out_local_inlets():
+    # Khawr al Qawī: one of the many small Omani straits named in no other language.
+    water = gc.get_water_bodies()
+    assert len(water) < 5000
+    assert not any(w['name'] == 'Khawr al Qawī' for w in water.values())
+
+
+def test_water_body_international_water_has_no_country():
+    assert gc.get_water_bodies()['4563233']['countrycode'] == ''
+
+
+def test_water_body_names_keep_every_language():
+    hormuz = gc.get_water_bodies()['287878']
+    names = gc.get_water_body_names(hormuz)
+    assert names[0] == 'Strait of Hormuz'
+    assert {'Estrecho de Ormuz', "Détroit d'Ormuz"} <= set(names)
+    caribbean = gc.get_water_bodies()['4563233']
+    assert 'Mar Caribe' in gc.get_water_body_names(caribbean, languages=('es',))

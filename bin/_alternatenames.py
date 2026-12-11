@@ -114,3 +114,23 @@ def _flag(record: list[str], column: int) -> bool:
 def plain(names: dict[str, dict[str, list[str]]], geonameid: str) -> dict[str, list[str]]:
     """A geonameid's names as plain dicts, ready to serialise. Empty when it has none."""
     return {language: list(values) for language, values in names.get(geonameid, {}).items()}
+
+
+def read_every_language(path: Path, geonameids: set[str]) -> dict[str, dict[str, list[str]]]:
+    """Current names in every language for the given ids, as {geonameid: {isolanguage: [name]}}.
+
+    For features no one country speaks for, such as seas and straits, whose names are
+    written in every coastal language. Historic names and reference codes are dropped,
+    preferred names come first within each language.
+    """
+    names: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    with path.open(encoding='utf-8') as fh:
+        for record in csv.reader(fh, 'excel-tab'):
+            if len(record) <= COL_NAME or record[COL_GEONAMEID] not in geonameids:
+                continue
+            isolanguage, name = record[COL_ISOLANGUAGE], record[COL_NAME]
+            if not name or isolanguage in NON_NAME_LANGUAGES or _flag(record, COL_ISHISTORIC):
+                continue
+            bucket = names[record[COL_GEONAMEID]][isolanguage]
+            bucket.insert(0, name) if _flag(record, COL_ISPREFERRED) else bucket.append(name)
+    return names

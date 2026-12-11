@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 <!-- insertion marker -->
 ## [Unreleased]
 
+## [5.3.0](https://github.com/cvl01/geonamescache/releases/tag/5.3.0) - 2026-12-11
+
+<small>[Compare with 5.2.0](https://github.com/cvl01/geonamescache/compare/5.2.0...5.3.0)</small>
+
+### Added
+
+- `get_water_bodies()` and `get_water_body_names()`: 1,639 oceans, seas, gulfs, straits, channels, sounds, bays and lakes, with their point and their names in every language ("Estrecho de Ormuz", "mar Caribe", "Lac Tchad"). The cities and divisions say nothing about where an incident at sea took place. GeoNames has about 387,000 such features, nearly all local lakes and inlets whose names collide with villages, so oceans, seas, gulfs and every feature filed under no country are kept whole, and a strait, bay, channel, sound or lake only when it is named in at least three languages. Iran's Persian Gulf is still split into many local "Khalīj-e Fārs" records, so a name can match more than one water body.
+
 ## [5.2.0](https://github.com/cvl01/geonamescache/releases/tag/5.2.0) - 2026-09-18
 
 <small>[Compare with 5.1.0](https://github.com/cvl01/geonamescache/compare/5.1.0...5.2.0)</small>

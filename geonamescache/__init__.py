@@ -1,5 +1,5 @@
 __title__ = 'geonamescache'
-__version__ = '5.2.0'
+__version__ = '5.3.0'
 __author__ = 'Ramiro Gómez'
 __license__ = 'MIT'
 
@@ -28,6 +28,7 @@ from geonamescache.types import (
     USState,
     USStateCode,
     USStateName,
+    WaterBody,
 )
 
 TDict = TypeVar('TDict', bound=Mapping[str, Any])
@@ -80,6 +81,7 @@ class GeonamesCache:
     timezones: dict[TimeZoneIdStr, TimeZoneInfo] | None = None
     us_counties: list[USCounty] | None = None
     us_states: dict[USStateCode, USState] | None = None
+    water_bodies: dict[GeoNameIdStr, WaterBody] | None = None
 
     def __init__(self, min_city_population: int = 15000):
         self.min_city_population = min_city_population
@@ -239,6 +241,29 @@ class GeonamesCache:
         source marks as superseded, which can now belong to somewhere else.
         """
         return _record_names(city, languages, historic=historic)
+
+    def get_water_bodies(self) -> dict[GeoNameIdStr, WaterBody]:
+        """Oceans, seas, gulfs, straits, channels and large lakes, keyed by geonameid.
+
+        Oceans, seas and gulfs are all there, and so is every water feature GeoNames files
+        under no country. Straits, bays, channels, sounds and lakes are there only when named
+        in at least three languages, which leaves out the hundreds of thousands of local ones.
+        `countrycode` is empty for international water.
+        """
+        if self.water_bodies is None:
+            self.water_bodies = self._load_data('water_bodies')
+        return self.water_bodies
+
+    def get_water_body_names(
+        self, water_body: WaterBody, *, languages: Iterable[str] | None = None
+    ) -> list[str]:
+        """The water body's `name` plus its alternate names, deduplicated, name first.
+
+        Unlike divisions and cities, a water body keeps names in every language: a sea is
+        written in each of its coastal languages, and none of them is its country's own.
+        Untagged names are always included, whatever *languages* says.
+        """
+        return _flatten(water_body['name'], water_body['alternatenames'], languages, AGNOSTIC_KEYS)
 
     def get_us_counties(self) -> list[USCounty]:
         if self.us_counties is None:
